@@ -197,6 +197,18 @@
           <b>Pre-Swap Slippage Estimator</b>
           <div id="impactEst" class="muted" style="margin-top:6px">Select a token to estimate constant-product pool depth impact for $1K / $10K swaps.</div>
         </div>
+        <div style="margin-top:18px;padding:14px;background:var(--panel2);border-radius:10px;font-size:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <b>👛 Solana Wallet Portfolio Risk Audit</b>
+            <button class="btn primary" id="connectWalletBtn" style="padding:6px 10px;font-size:12px">Connect Phantom / Solflare</button>
+          </div>
+          <div class="input-row" style="margin-top:8px">
+            <input id="walletInput" type="text" placeholder="Or paste any Solana wallet address..." style="padding:8px 10px;font-size:12px;min-width:160px" />
+            <button class="btn" id="scanWalletBtn" style="padding:8px 12px;font-size:12px">Audit Wallet</button>
+          </div>
+          <div id="walletResult" class="muted" style="margin-top:8px">Connect a Solana wallet or paste an address to check SOL balance &amp; scan held SPL tokens for risks.</div>
+        </div>
+
       </div>
     </div>
 

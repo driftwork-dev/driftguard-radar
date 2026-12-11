@@ -30,3 +30,7 @@ cp .env.example .env
 # configure secrets and run:
 python bot.py
 ```
+
+## Screenshots
+![BONK Pre-Swap Scan & Trending Pools](docs/screenshot-bonk.png)
+![Jupiter Safety Report](docs/screenshot-jup.png)

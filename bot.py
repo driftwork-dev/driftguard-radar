@@ -345,8 +345,7 @@ class DriftGuardBot:
                     [{"text": "⭐️ PRO 90 Days — 249 Stars", "callback_data": "buy:pro_90d"}],
                     [{"text": "👑 PRO Lifetime — 499 Stars", "callback_data": "buy:pro_life"}],
                 ]}
-                await self.send_msg(client, chat_id, "🚀 <b>Upgrade to DriftGuard PRO</b>
-Unlock 30 real-time Solana price & liquidity-rug alerts:", reply_markup=kb)
+                await self.send_msg(client, chat_id, "🚀 <b>Upgrade to DriftGuard PRO</b>\nUnlock 30 real-time Solana price & liquidity-rug alerts:", reply_markup=kb)
                 return
             if len(parts) > 1 and parts[1].startswith("scan_"):
                 ensure_user(self.conn, user_id, username)
@@ -372,9 +371,7 @@ Unlock 30 real-time Solana price & liquidity-rug alerts:", reply_markup=kb)
                 "• <code>/wallet &lt;solana_address&gt;</code> — check SOL balance\n"
                 "• <code>/alerts</code> — view active alerts (quota: <b>" + str(max_a) + "</b>)\n"
                 "• <code>/pro</code> — unlock 30 real-time alerts with Telegram Stars ⭐️\n\n"
-                "• <code>/trending</code> — top trending Solana pools
-
-"
+                "• <code>/trending</code> — top trending Solana pools\n\n"
                 f"🎁 Invite traders: <code>https://t.me/{self.bot_username}?start=ref_{user_id}</code> (+2 free alerts each)",
                 reply_markup={"inline_keyboard": [[{"text": "🌐 Open Web Mini-App Scanner", "web_app": {"url": "https://driftwork-dev.github.io/driftguard-radar/"}}]]}
             )
@@ -461,14 +458,8 @@ Unlock 30 real-time Solana price & liquidity-rug alerts:", reply_markup=kb)
                 a = p_item.get("attributes") or {}
                 m_id = ((p_item.get("relationships") or {}).get("base_token") or {}).get("data", {}).get("id", "").replace("solana_", "")
                 ch = float((a.get("price_change_percentage") or {}).get("h24") or 0)
-                lines.append(f"• <b>{html.escape(a.get('name',''))}</b> | {fmt_usd(float(a.get('base_token_price_usd') or 0))} ({ch:+.1f}%)
-  <code>{m_id}</code>")
-            msg_out = "🔥 <b>Trending Solana Pools (CoinGecko / GeckoTerminal)</b>
-
-" + ("
-".join(lines) or "Unavailable right now.") + "
-
-Tap any mint address to scan!"
+                lines.append(f"• <b>{html.escape(a.get('name',''))}</b> | {fmt_usd(float(a.get('base_token_price_usd') or 0))} ({ch:+.1f}%)\n  <code>{m_id}</code>")
+            msg_out = "🔥 <b>Trending Solana Pools (CoinGecko / GeckoTerminal)</b>\n\n" + ("\n".join(lines) or "Unavailable right now.") + "\n\nTap any mint address to scan!"
             await self.send_msg(client, chat_id, msg_out)
             return
 
