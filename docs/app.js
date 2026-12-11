@@ -32,17 +32,24 @@ function drawSparkline(closes) {
   svg.innerHTML = `<polyline fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" points="${pts}" />`;
 }
 
+async function solRpc(method, params) {
+  const endpoints = ['https://api.mainnet-beta.solana.com', 'https://solana-rpc.publicnode.com'];
+  for (const url of endpoints) {
+    try {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params })
+      });
+      if (r.ok) return await r.json();
+    } catch {}
+  }
+  return null;
+}
+
 async function fetchSolanaRpcMint(mint) {
-  try {
-    const r = await fetch('https://api.mainnet-beta.solana.com', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getAccountInfo', params: [mint, { encoding: 'jsonParsed' }] })
-    });
-    if (!r.ok) return null;
-    const j = await r.json();
-    return j?.result?.value?.data?.parsed?.info || null;
-  } catch { return null; }
+  const j = await solRpc('getAccountInfo', [mint, { encoding: 'jsonParsed' }]);
+  return j?.result?.value?.data?.parsed?.info || null;
 }
 
 async function scanToken(mint) {
@@ -209,14 +216,9 @@ async function auditWallet(addr) {
   out.textContent = `Auditing ${addr.slice(0,6)}...${addr.slice(-4)} via Solana Mainnet RPC...`;
   document.getElementById('walletInput').value = addr;
   try {
-    const rpc = (method, params) => fetch('https://api.mainnet-beta.solana.com', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params })
-    }).then(r => r.json());
     const [balRes, tokRes] = await Promise.all([
-      rpc('getBalance', [addr]),
-      rpc('getTokenAccountsByOwner', [addr, { programId: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA' }, { encoding: 'jsonParsed' }])
+      solRpc('getBalance', [addr]),
+      solRpc('getTokenAccountsByOwner', [addr, { programId: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA' }, { encoding: 'jsonParsed' }])
     ]);
     const sol = ((balRes?.result?.value || 0) / 1e9).toFixed(4);
     const accts = (tokRes?.result?.value || [])
@@ -231,19 +233,22 @@ async function auditWallet(addr) {
       const amt = Number(i.tokenAmount.uiAmount).toLocaleString(undefined, { maximumFractionDigits: 4 });
       return `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--border)">
         <span class="mono">${m.slice(0,6)}...${m.slice(-4)} (${amt})</span>
-        <button class="pill" onclick="scanToken('${m}')">Scan</button>
+        <button class="pill" onclick="window.scanToken('${m}')">Scan</button>
       </div>`;
     }).join('');
     out.innerHTML = `SOL Balance: <b>${sol} SOL</b> • <b>${accts.length}</b> SPL token(s):<div style="margin-top:6px">${itemsHtml}</div>`;
   } catch (e) {
-    out.textContent = 'Solana RPC rate-limited or invalid address; try again in a moment.';
+    out.textContent = 'Solana RPC unavailable; try again in a moment.';
   }
 }
+
+window.scanToken = scanToken;
+window.auditWallet = auditWallet;
 
 document.getElementById('connectWalletBtn')?.addEventListener('click', async () => {
   const provider = window.solana || window.phantom?.solana || window.solflare;
   if (!provider) {
-    document.getElementById('walletResult').innerHTML = 'No browser wallet detected — paste any Solana address below (e.g. <span class="pill" onclick="auditWallet(\'36vJZHwJcf96774FWdtLKJrMmEx69Q8jwsvMVp5iNkfs\')">Demo Wallet</span>).';
+    document.getElementById('walletResult').innerHTML = 'No browser wallet detected — paste any Solana address or try <span class="pill" onclick="window.auditWallet(\'5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1\')">Demo Wallet</span>.';
     return;
   }
   try {
